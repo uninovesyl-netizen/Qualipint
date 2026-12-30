@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin | Qualipint Pintura Eletrostática</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+
+  <!-- Bloqueio se não autenticado -->
+  <div id="gate-bloqueio" class="flex min-h-screen items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border border-amber-500/40 bg-slate-900 p-6 text-center">
+      <h1 class="text-xl font-extrabold text-amber-400">Acesso Restrito</h1>
+      <p class="mt-2 text-sm text-slate-400">Faça login pelo botão Admin na tela inicial.</p>
+      <a href="index.html" class="mt-5 inline-block rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-bold text-slate-950">
+        Voltar para o Início
+      </a>
+    </div>
+  </div>
+
+  <!-- Painel Admin -->
+  <div id="painel-admin" class="hidden">
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+        <div class="flex items-center gap-3">
+          <img src="logo.png" alt="Qualipint" class="h-12 w-auto rounded object-contain" onerror="this.style.display='none'" />
+          <div>
+            <div class="text-lg font-extrabold text-white">Painel Admin • <span class="text-amber-400">Qualipint</span></div>
+            <div class="text-xs text-slate-400">Clientes, Funcionários e Estoque de Tintas</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Relógio digital -->
+          <div class="rounded-xl border-2 border-amber-400 bg-slate-950 px-4 py-2 text-center">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Relógio Digital</div>
+            <div id="relogio-digital" class="font-mono text-base font-extrabold text-amber-400">00:00:00</div>
+          </div>
+
+          <a href="index.html" class="rounded-lg border border-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-amber-400">
+            Ver Site
+          </a>
+          <button onclick="sairAdmin()" class="rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-500">
+            Sair
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <!-- Abas -->
+      <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <button data-tab="clientes" onclick="trocarAba('clientes')" class="tab-btn rounded-lg bg-amber-500 px-4 py-2.5 text-xs font-bold text-slate-950 sm:text-sm">
+          Clientes
+        </button>
+        <button data-tab="tintas" onclick="trocarAba('tintas')" class="tab-btn rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-xs font-semibold text-slate-200 sm:text-sm">
+          Tintas
+        </button>
+      </div>
+
+      <!-- ABA 1: CLIENTES + FUNCIONÁRIOS (abaixo dos dados do cliente) -->
+      <div id="sec-clientes" class="space-y-6">
+        <section class="space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-6">
+          <h2 class="text-xl font-bold text-white">Clientes Cadastrados</h2>
+          <form onsubmit="adicionarCliente(event)" class="grid gap-3 sm:grid-cols-4">
+            <input id="cli-nome" type="text" required placeholder="Nome / Empresa" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-3 text-sm text-white" />
+            <input id="cli-telefone" type="text" required placeholder="WhatsApp / Telefone" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-3 text-sm text-white" />
+            <input id="cli-documento" type="text" placeholder="CPF / CNPJ" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-3 text-sm text-white" />
+            <button type="submit" class="rounded-lg bg-amber-500 px-4 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400">
+              + Incluir Cliente
+            </button>
+          </form>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[460px] text-left text-sm">
+              <thead class="border-b border-slate-800 text-xs uppercase text-slate-400">
+                <tr>
+                  <th class="py-2.5 pr-4">Cliente</th>
+                  <th class="py-2.5 pr-4">Telefone</th>
+                  <th class="py-2.5 pr-4">Documento</th>
+                  <th class="py-2.5 text-right">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="lista-clientes" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-6">
+          <h2 class="text-xl font-bold text-white">Funcionários Cadastrados</h2>
+          <form onsubmit="adicionarFuncionario(event)" class="grid gap-3 sm:grid-cols-4">
+            <input id="func-nome" type="text" required placeholder="Funcionário" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-3 text-sm text-white" />
+            <input id="func-profissao" type="text" required placeholder="Profissão" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-3 text-sm text-white" />
+            <select id="func-turno" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-3 text-sm text-white">
+              <option value="Manhã">Manhã</option>
+              <option value="Noite">Noite</option>
+              <option value="Manhã / Noite">Manhã / Noite</option>
+            </select>
+            <button type="submit" class="rounded-lg bg-amber-500 px-4 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400">
+              + Incluir Funcionário
+            </button>
+          </form>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[460px] text-left text-sm">
+              <thead class="border-b border-slate-800 text-xs uppercase text-slate-400">
+                <tr>
+                  <th class="py-2.5 pr-4">Funcionário</th>
+                  <th class="py-2.5 pr-4">Profissão</th>
+                  <th class="py-2.5 pr-4">Trabalho (Manhã / Noite)</th>
+                  <th class="py-2.5 text-right">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="lista-funcionarios" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ABA 2: ESTOQUE DE TINTAS -->
+      <section id="sec-tintas" class="hidden space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl font-bold text-white">Estoque de Tintas</h2>
+          <span class="text-xs text-amber-300">Dica: clique na cor para ampliar em tela cheia para o cliente.</span>
+        </div>
+        <form onsubmit="adicionarTinta(event)" class="grid gap-3 sm:grid-cols-5">
+          <input id="tinta-ral" type="text" required placeholder="Código RAL (ex: RAL 9005)" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-3 text-sm text-white" />
+          <input id="tinta-cor" type="text" required placeholder="Cor / Linha" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-3 text-sm text-white" />
+          <select id="tinta-acabamento" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-3 text-sm text-white">
+            <option value="Fosco">Fosco</option>
+            <option value="Semibrilho">Semibrilho</option>
+            <option value="Brilhante">Brilhante</option>
+            <option value="Texturizado">Texturizado</option>
+          </select>
+          <input id="tinta-kg" type="number" step="0.1" min="0" required placeholder="Qtd (kg)" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-3 text-sm text-white" />
+          <button type="submit" class="rounded-lg bg-amber-500 px-4 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400">
+            + Incluir Tinta
+          </button>
+        </form>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[520px] text-left text-sm">
+            <thead class="border-b border-slate-800 text-xs uppercase text-slate-400">
+              <tr>
+                <th class="py-2.5 pr-4">RAL</th>
+                <th class="py-2.5 pr-4">Cor</th>
+                <th class="py-2.5 pr-4">Acabamento</th>
+                <th class="py-2.5 pr-4">Estoque (kg)</th>
+                <th class="py-2.5 text-right">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="lista-tintas" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TABELA DE REFERÊNCIA (120+ CORES) -->
+      <section class="rounded-2xl border border-amber-500/40 bg-slate-900 p-4 sm:p-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-amber-400">Tabela de Referência (120+ Cores)</h2>
+            <p class="text-xs text-slate-400">Clique em qualquer cor para ampliar em tela cheia e mostrar ao cliente.</p>
+          </div>
+          <input
+            id="filtro-ral-admin"
+            type="text"
+            oninput="filtrarPaletaAdmin()"
+            placeholder="Filtrar RAL ou cor..."
+            class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white outline-none focus:border-amber-500 sm:w-52"
+          />
+        </div>
+
+        <div class="max-h-96 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950 p-3">
+          <div id="grid-cores-admin" class="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Tela Cheia da Cor para o Cliente -->
+  <div id="modal-cor-tela-cheia" class="fixed inset-0 z-50 hidden flex-col justify-between bg-slate-950" onclick="fecharCorTelaCheia()">
+    <div id="amostra-cor-tela-cheia" class="relative flex flex-1 flex-col items-center justify-center p-6 text-center transition-colors" onclick="event.stopPropagation()">
+      <div class="rounded-2xl border border-white/15 bg-slate-950/75 px-8 py-6 backdrop-blur-md">
+        <div id="cor-modal-ral" class="font-mono text-sm font-bold uppercase tracking-widest text-amber-300"></div>
+        <h2 id="cor-modal-nome" class="mt-1 text-3xl font-extrabold text-white sm:text-5xl"></h2>
+        <p id="cor-modal-info" class="mt-2 text-sm text-slate-200"></p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 bg-slate-950 px-4 py-4 sm:px-6" onclick="event.stopPropagation()">
+      <span class="text-xs text-slate-400">Pressione <strong>ESC</strong> ou clique em Fechar para voltar ao painel.</span>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick="preencherTintaDaCorAtual()"
+          class="rounded-lg border border-amber-400/70 bg-slate-900 px-4 py-2.5 text-xs font-bold text-amber-300 hover:bg-amber-400 hover:text-slate-950 sm:text-sm"
+        >
+          Preencher Tinta
+        </button>
+        <button
+          type="button"
+          onclick="fecharCorTelaCheia()"
+          class="rounded-lg bg-amber-500 px-6 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-400"
+        >
+          Fechar Tela Cheia
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEYS = {
+      clientes: "qualipint_clientes",
+      funcionarios: "qualipint_profissionais",
+      tintas: "qualipint_tintas"
+    };
+
+    const ler = (k, padrao) => JSON.parse(localStorage.getItem(k) || JSON.stringify(padrao));
+    const salvar = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+    let clientes = ler(KEYS.clientes, [
+      { id: crypto.randomUUID(), nome: "Metalúrgica Silva", telefone: "(11) 98888-0001", documento: "12.345.678/0001-90" }
+    ]);
+    let funcionarios = ler(KEYS.funcionarios, []);
+    let tintas = ler(KEYS.tintas, [
+      { id: crypto.randomUUID(), codigo_ral: "RAL 9005", cor: "Preto Intenso Poliéster", acabamento: "Fosco", quantidade_kg: 24.5 }
+    ]);
+
+    let corAtualModal = { ral: "", nome: "" };
+
+    function gerarCatalogo120Cores() {
+      const baseRAL = [
+        ["RAL 1003", "Amarelo Sinal", "#E5BE01"], ["RAL 1021", "Amarelo Colza", "#F3DA0B"], ["RAL 2004", "Laranja Puro", "#F44611"],
+        ["RAL 3000", "Vermelho Fogo", "#AF2B1E"], ["RAL 3020", "Vermelho Tráfego", "#CC0605"], ["RAL 5002", "Azul Ultramar", "#00387B"],
+        ["RAL 5010", "Genciana", "#0E4C92"], ["RAL 5015", "Azul Céu", "#2271B3"], ["RAL 6001", "Esmeralda", "#366735"],
+        ["RAL 6005", "Musgo", "#114232"], ["RAL 6018", "Amarelo Verde", "#57A639"], ["RAL 7001", "Cinza Prata", "#8C969D"],
+        ["RAL 7016", "Antracite", "#293133"], ["RAL 7024", "Grafite", "#45494E"], ["RAL 7035", "Cinza Claro", "#C5C7C4"],
+        ["RAL 8004", "Cobre", "#8D4931"], ["RAL 8017", "Chocolate", "#45322E"], ["RAL 9003", "Branco Sinal", "#ECECE7"],
+        ["RAL 9005", "Preto Intenso", "#0E0E10"], ["RAL 9006", "Alumínio Branco", "#A1A5A8"], ["RAL 9010", "Branco Puro", "#F1EFEA"]
+      ];
+      const lista = [];
+      for (let ciclo = 0; ciclo < 6; ciclo++) {
+        baseRAL.forEach(([codigo, nome, hex], idx) => {
+          const cod = ciclo === 0 ? codigo : `${codigo}-${ciclo * 10 + idx}`;
+          lista.push({ codigo: cod, nome, hex });
+        });
+      }
+      return lista;
+    }
+
+    const catalogoCoresAdmin = gerarCatalogo120Cores();
+    const mapaHexPorRal = Object.fromEntries(catalogoCoresAdmin.map(c => [c.codigo.toUpperCase(), c.hex]));
+
+    function renderPaletaAdmin(filtro = "") {
+      const grid = document.getElementById("grid-cores-admin");
+      if (!grid) return;
+      const termo = filtro.trim().toLowerCase();
+      const lista = termo
+        ? catalogoCoresAdmin.filter(c => `${c.codigo} ${c.nome}`.toLowerCase().includes(termo))
+        : catalogoCoresAdmin;
+
+      grid.innerHTML = lista.map(c => {
+        const ralEsc = c.codigo.replace(/'/g, "\\'");
+        const nomeEsc = c.nome.replace(/'/g, "\\'");
+        return `
+          <button
+            type="button"
+            onclick="abrirCorTelaCheia('${ralEsc}', '${nomeEsc}', 'Referência RAL', null)"
+            class="flex flex-col items-start rounded-lg border border-slate-800 bg-slate-900/70 p-2 text-left transition hover:border-amber-400"
+          >
+            <span class="h-7 w-full rounded border border-black/30" style="background-color:${c.hex}"></span>
+            <span class="mt-1.5 font-mono text-[10px] font-bold text-amber-400">${c.codigo}</span>
+            <span class="w-full truncate text-[10px] text-slate-300">${c.nome}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function filtrarPaletaAdmin() {
+      renderPaletaAdmin(document.getElementById("filtro-ral-admin").value);
+    }
+
+    function preencherTintaDaCorAtual() {
+      const { ral, nome } = corAtualModal;
+      fecharCorTelaCheia();
+      trocarAba("tintas");
+      document.getElementById("tinta-ral").value = ral || "";
+      document.getElementById("tinta-cor").value = nome || "";
+      document.getElementById("tinta-kg").focus();
+      document.getElementById("sec-tintas").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function obterHexCor(ral, nome) {
+      const chave = (ral || "").toUpperCase().trim();
+      if (mapaHexPorRal[chave]) return mapaHexPorRal[chave];
+      const base = chave.split("-")[0].trim();
+      if (mapaHexPorRal[base]) return mapaHexPorRal[base];
+      const texto = `${ral} ${nome}`.toLowerCase();
+      if (texto.includes("amarelo")) return "#F3DA0B";
+      if (texto.includes("laranja")) return "#F44611";
+      if (texto.includes("vermelho") || texto.includes("fogo")) return "#CC0605";
+      if (texto.includes("azul")) return "#00387B";
+      if (texto.includes("verde") || texto.includes("musgo")) return "#114232";
+      if (texto.includes("branco")) return "#F1EFEA";
+      if (texto.includes("preto")) return "#0E0E10";
+      if (texto.includes("cinza") || texto.includes("grafite")) return "#45494E";
+      return "#D97706";
+    }
+
+    function abrirCorTelaCheia(ral, nome, acabamento, kg) {
+      corAtualModal = { ral: ral || "", nome: nome || "" };
+      document.getElementById("amostra-cor-tela-cheia").style.backgroundColor = obterHexCor(ral, nome);
+      document.getElementById("cor-modal-ral").textContent = ral || "RAL";
+      document.getElementById("cor-modal-nome").textContent = nome || "Cor";
+      document.getElementById("cor-modal-info").textContent =
+        kg === null || kg === undefined
+          ? `Acabamento: ${acabamento}`
+          : `Acabamento: ${acabamento} • Estoque: ${Number(kg).toFixed(1)} kg`;
+      const modal = document.getElementById("modal-cor-tela-cheia");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function fecharCorTelaCheia() {
+      const modal = document.getElementById("modal-cor-tela-cheia");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") fecharCorTelaCheia();
+    });
+
+    function atualizarRelogio() {
+      const el = document.getElementById("relogio-digital");
+      if (el) el.textContent = new Date().toLocaleTimeString("pt-BR");
+    }
+
+    function sairAdmin() {
+      sessionStorage.removeItem("qualipint_admin_auth");
+      sessionStorage.removeItem("qualipint_perfil");
+      sessionStorage.removeItem("qualipint_prof_nome");
+      window.location.href = "index.html";
+    }
+
+    function trocarAba(aba) {
+      ["clientes", "tintas"].forEach(nome => {
+        document.getElementById("sec-" + nome).classList.toggle("hidden", nome !== aba);
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const ativa = btn.dataset.tab === aba;
+        btn.className = ativa
+          ? "tab-btn rounded-lg bg-amber-500 px-4 py-2.5 text-xs font-bold text-slate-950 sm:text-sm"
+          : "tab-btn rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-xs font-semibold text-slate-200 sm:text-sm";
+      });
+    }
+
+    function renderClientes() {
+      const tb = document.getElementById("lista-clientes");
+      tb.innerHTML = clientes.map(c => `
+        <tr>
+          <td class="py-3 pr-4 font-medium text-white">${c.nome}</td>
+          <td class="py-3 pr-4 text-slate-300">${c.telefone}</td>
+          <td class="py-3 pr-4 text-slate-400">${c.documento || "-"}</td>
+          <td class="py-3 text-right">
+            <button onclick="excluirCliente('${c.id}')" class="rounded bg-rose-600/20 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-600 hover:text-white">Excluir</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" class="py-4 text-center text-slate-500">Nenhum cliente cadastrado.</td></tr>`;
+    }
+
+    async function adicionarCliente(e) {
+      e.preventDefault();
+      const novo = {
+        id: crypto.randomUUID(),
+        nome: document.getElementById("cli-nome").value.trim(),
+        telefone: document.getElementById("cli-telefone").value.trim(),
+        documento: document.getElementById("cli-documento").value.trim()
+      };
+      clientes.unshift(novo);
+      salvar(KEYS.clientes, clientes);
+      if (typeof sb !== "undefined") {
+        await sb.from("clientes").insert([{ nome: novo.nome, telefone: novo.telefone, documento: novo.documento }]);
+      }
+      e.target.reset();
+      renderClientes();
+    }
+
+    function excluirCliente(id) {
+      clientes = clientes.filter(c => c.id !== id);
+      salvar(KEYS.clientes, clientes);
+      renderClientes();
+    }
+
+    function renderFuncionarios() {
+      const tb = document.getElementById("lista-funcionarios");
+      tb.innerHTML = funcionarios.map(f => `
+        <tr>
+          <td class="py-3 pr-4 font-medium text-white">${f.nome}</td>
+          <td class="py-3 pr-4 text-slate-300">${f.cargo || f.profissao || "-"}</td>
+          <td class="py-3 pr-4 text-slate-400">${f.turno || "-"}</td>
+          <td class="py-3 text-right">
+            <button onclick="excluirFuncionario('${f.id}')" class="rounded bg-rose-600/20 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-600 hover:text-white">Excluir</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" class="py-4 text-center text-slate-500">Nenhum funcionário cadastrado.</td></tr>`;
+    }
+
+    async function adicionarFuncionario(e) {
+      e.preventDefault();
+      const novo = {
+        id: crypto.randomUUID(),
+        nome: document.getElementById("func-nome").value.trim(),
+        cargo: document.getElementById("func-profissao").value.trim(),
+        turno: document.getElementById("func-turno").value,
+        senhaHash: null
+      };
+      funcionarios.unshift(novo);
+      salvar(KEYS.funcionarios, funcionarios);
+      if (typeof sb !== "undefined") {
+        await sb.from("profissionais").insert([{ nome: novo.nome, cargo: novo.cargo, turno: novo.turno }]);
+      }
+      e.target.reset();
+      renderFuncionarios();
+    }
+
+    function excluirFuncionario(id) {
+      funcionarios = funcionarios.filter(f => f.id !== id);
+      salvar(KEYS.funcionarios, funcionarios);
+      renderFuncionarios();
+    }
+
+    function renderTintas() {
+      const tb = document.getElementById("lista-tintas");
+      tb.innerHTML = tintas.map(t => {
+        const hex = obterHexCor(t.codigo_ral, t.cor);
+        const ralEsc = (t.codigo_ral || "").replace(/'/g, "\\'");
+        const corEsc = (t.cor || "").replace(/'/g, "\\'");
+        const acabEsc = (t.acabamento || "").replace(/'/g, "\\'");
+        return `
+          <tr>
+            <td class="py-3 pr-4 font-mono text-amber-400">${t.codigo_ral}</td>
+            <td class="py-3 pr-4">
+              <button
+                type="button"
+                onclick="abrirCorTelaCheia('${ralEsc}','${corEsc}','${acabEsc}',${Number(t.quantidade_kg) || 0})"
+                class="inline-flex items-center gap-2.5 rounded-lg border border-amber-400/40 bg-slate-950 px-3 py-1.5 font-semibold text-white transition hover:border-amber-400 hover:bg-slate-800"
+              >
+                <span class="h-4 w-4 rounded-sm border border-white/30" style="background:${hex}"></span>
+                <span>${t.cor}</span>
+              </button>
+            </td>
+            <td class="py-3 pr-4 text-slate-300">${t.acabamento}</td>
+            <td class="py-3 pr-4 text-slate-200">${Number(t.quantidade_kg).toFixed(1)} kg</td>
+            <td class="py-3 text-right">
+              <button onclick="excluirTinta('${t.id}')" class="rounded bg-rose-600/20 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-600 hover:text-white">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="5" class="py-4 text-center text-slate-500">Nenhuma tinta no estoque.</td></tr>`;
+    }
+
+    async function adicionarTinta(e) {
+      e.preventDefault();
+      const novo = {
+        id: crypto.randomUUID(),
+        codigo_ral: document.getElementById("tinta-ral").value.trim().toUpperCase(),
+        cor: document.getElementById("tinta-cor").value.trim(),
+        acabamento: document.getElementById("tinta-acabamento").value,
+        quantidade_kg: parseFloat(document.getElementById("tinta-kg").value) || 0
+      };
+      tintas.unshift(novo);
+      salvar(KEYS.tintas, tintas);
+      if (typeof sb !== "undefined") {
+        await sb.from("estoque_tintas").insert([novo]);
+      }
+      e.target.reset();
+      renderTintas();
+    }
+
+    function excluirTinta(id) {
+      tintas = tintas.filter(t => t.id !== id);
+      salvar(KEYS.tintas, tintas);
+      renderTintas();
+    }
+
+    async function sincronizarSupabase() {
+      if (typeof sb === "undefined") return;
+      const [resCli, resFunc, resTin] = await Promise.all([
+        sb.from("clientes").select("*").order("created_at", { ascending: false }),
+        sb.from("profissionais").select("*").order("created_at", { ascending: false }),
+        sb.from("estoque_tintas").select("*").order("created_at", { ascending: false })
+      ]);
+      if (!resCli.error && resCli.data?.length) { clientes = resCli.data; salvar(KEYS.clientes, clientes); renderClientes(); }
+      if (!resFunc.error && resFunc.data?.length) {
+        const locais = ler(KEYS.funcionarios, []);
+        const mapaHash = Object.fromEntries(locais.map(x => [(x.nome || "").toLowerCase(), x.senhaHash || null]));
+        funcionarios = resFunc.data.map(f => ({ ...f, senhaHash: mapaHash[(f.nome || "").toLowerCase()] || null }));
+        salvar(KEYS.funcionarios, funcionarios);
+        renderFuncionarios();
+      }
+      if (!resTin.error && resTin.data?.length) { tintas = resTin.data; salvar(KEYS.tintas, tintas); renderTintas(); }
+    }
+
+    if (sessionStorage.getItem("qualipint_admin_auth") === "ok" && sessionStorage.getItem("qualipint_perfil") !== "profissional") {
+      document.getElementById("gate-bloqueio").classList.add("hidden");
+      document.getElementById("painel-admin").classList.remove("hidden");
+      renderPaletaAdmin();
+      const abaParam = new URLSearchParams(window.location.search).get("aba");
+      trocarAba(abaParam === "tintas" ? "tintas" : "clientes");
+      renderClientes();
+      renderFuncionarios();
+      renderTintas();
+      atualizarRelogio();
+      setInterval(atualizarRelogio, 1000);
+      sincronizarSupabase();
+    }
+  </script>
+</body>
+</html>

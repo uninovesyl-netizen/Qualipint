@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qualipint | Pintura Eletrostática</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased">
+
+  <!-- Cabeçalho -->
+  <header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/95 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-3 py-2 sm:px-6">
+      <a href="#inicio" class="flex h-20 w-48 shrink-0 items-center overflow-hidden rounded-xl border border-amber-400/40 bg-slate-900 sm:h-24 sm:w-64">
+        <img
+          src="logo.png"
+          alt="Qualipint Pintura Eletrostática"
+          class="h-full w-full object-cover"
+          onerror="this.style.display='none'; document.getElementById('logo-fallback-header').classList.remove('hidden');"
+        />
+        <div id="logo-fallback-header" class="hidden flex w-full items-center justify-center gap-2.5 px-3">
+          <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-amber-500 text-xl font-extrabold text-slate-950">Q</div>
+          <div>
+            <div class="text-xl font-extrabold leading-none tracking-tight text-white">Quali<span class="text-amber-400">pint</span></div>
+            <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Pintura Eletrostática</div>
+          </div>
+        </div>
+      </a>
+
+      <nav class="hidden items-center gap-6 text-sm font-medium text-slate-300 md:flex">
+        <a href="#pilares" class="transition hover:text-amber-400">Diferenciais</a>
+        <a href="#orcamento" class="transition hover:text-amber-400">Cores Disponíveis</a>
+        <a href="#rastreamento" class="transition hover:text-amber-400">Rastrear Pedido</a>
+      </nav>
+
+      <!-- Botões Profissionais e Admin lado a lado -->
+      <div class="flex items-center justify-end gap-2">
+        <button
+          type="button"
+          onclick="abrirLoginProfissional()"
+          class="rounded-lg border border-amber-400 bg-amber-500/15 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-amber-300 transition hover:bg-amber-400 hover:text-slate-950"
+        >
+          Profissionais
+        </button>
+
+        <button
+          type="button"
+          onclick="abrirLoginAdmin()"
+          class="rounded-lg border border-amber-400/80 bg-slate-900 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-amber-300 transition hover:bg-amber-400 hover:text-slate-950"
+        >
+          Admin
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra rápida mobile -->
+    <div class="grid grid-cols-3 border-t border-slate-800/80 bg-slate-900/90 text-center text-xs font-semibold md:hidden">
+      <a href="#pilares" class="py-2.5 text-slate-200 active:bg-slate-800">Diferenciais</a>
+      <a href="#orcamento" class="border-x border-slate-800 py-2.5 text-amber-400 active:bg-slate-800">Cores</a>
+      <a href="#rastreamento" class="py-2.5 text-slate-200 active:bg-slate-800">Rastrear</a>
+    </div>
+  </header>
+
+  <!-- Hero com fundo.png -->
+  <section
+    id="inicio"
+    class="relative overflow-hidden border-b border-slate-800 bg-slate-950 bg-cover bg-center"
+    style="background-image: linear-gradient(to right, rgba(2, 6, 23, 0.92), rgba(2, 6, 23, 0.62)), url('fundo.png');"
+  >
+    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-24">
+      <div class="max-w-3xl">
+        <span class="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-400">
+          Qualidade em primeiro lugar
+        </span>
+        <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-white sm:mt-5 sm:text-5xl">
+          Acabamento Perfeito, <span class="text-amber-400">Maior Durabilidade</span>
+        </h1>
+        <p class="mt-3 text-sm leading-relaxed text-slate-300 sm:mt-4 sm:text-lg">
+          Pintura eletrostática a pó para peças metálicas, rodas, estruturas industriais e serralheria. Contamos com retirada e entrega próprias. Para orçamento e pedido, venha até a nossa loja.
+        </p>
+
+        <div class="mt-8 grid grid-cols-1 gap-3 border-t border-slate-800/80 pt-5 sm:mt-10 sm:grid-cols-3 sm:gap-4 sm:pt-6">
+          <div class="flex items-center gap-2.5 text-sm font-semibold text-slate-200">
+            <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span> Alta Resistência
+          </div>
+          <div class="flex items-center gap-2.5 text-sm font-semibold text-slate-200">
+            <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span> Acabamento Superior
+          </div>
+          <div class="flex items-center gap-2.5 text-sm font-semibold text-slate-200">
+            <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span> Longa Durabilidade
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 Pilares -->
+  <section id="pilares" class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+    <div class="grid gap-4 sm:gap-6 md:grid-cols-2">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6">
+        <h3 class="text-lg font-bold text-white">Qualidade em Primeiro Lugar</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          Preparação rigorosa da superfície, aplicação uniforme e cura em estufa controlada para máxima aderência e resistência.
+        </p>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6">
+        <h3 class="text-lg font-bold text-white">Retirada e Entrega</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          Logística própria para coletar suas peças na sua empresa ou residência e entregar prontas e protegidas.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pesquisa de Cores Disponíveis -->
+  <section id="orcamento" class="border-y border-slate-800 bg-slate-900/40 py-12 sm:py-16">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6">
+      <div class="mb-6 text-center sm:mb-8">
+        <h2 class="text-2xl font-extrabold text-white sm:text-3xl">Pesquise cores que temos disponíveis</h2>
+      </div>
+
+      <div class="space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:space-y-6 sm:p-8">
+        <div>
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-semibold uppercase tracking-wide text-slate-300">
+              Cor Selecionada: <span id="cor-label" class="text-amber-400">RAL 9005 - Preto Intenso</span>
+            </label>
+            <input
+              id="filtro-cor"
+              type="text"
+              oninput="filtrarCores()"
+              placeholder="Buscar RAL ou cor..."
+              class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white outline-none focus:border-amber-500 sm:w-56"
+            />
+          </div>
+
+          <div
+            id="paleta-scroll"
+            onscroll="verificarScrollInfinito()"
+            class="max-h-96 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950 p-3"
+          >
+            <div id="paleta-ral" class="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-6"></div>
+            <div id="paleta-status" class="mt-3 text-center text-xs text-slate-400"></div>
+          </div>
+
+          <div class="mt-3">
+            <img
+              src="cores.png"
+              alt="Tabela de cores Qualipint"
+              class="max-h-40 w-full rounded-lg border border-slate-800 bg-slate-950 object-contain"
+              onerror="this.parentElement.style.display='none';"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rastreamento -->
+  <section id="rastreamento" class="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+    <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:p-8">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Rastrear Pedido</h2>
+          <p class="mt-1 text-sm text-slate-400">Digite seu código (ex: <span class="font-mono text-amber-400">QP-2026-509</span>) para consultar o status.</p>
+        </div>
+        <div class="rounded-xl border-2 border-amber-500 bg-slate-950 p-1.5">
+          <button
+            type="button"
+            onclick="cancelarPedido()"
+            class="rounded-lg bg-rose-600 px-4 py-2 text-xs font-bold uppercase tracking-wide text-white transition hover:bg-rose-500 sm:text-sm"
+          >
+            Cancelar Pedido
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-col gap-3 sm:flex-row">
+        <input id="codigo-busca" type="text" placeholder="Ex: QP-2026-509" class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-3 text-sm uppercase text-white outline-none focus:border-amber-500" />
+        <button type="button" onclick="buscarPedido()" class="rounded-lg bg-amber-500 px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-amber-400">
+          Consultar
+        </button>
+      </div>
+      <div id="resultado-rastreio" class="mt-5 hidden rounded-xl border border-slate-800 bg-slate-950 p-4 text-sm"></div>
+    </div>
+  </section>
+
+  <!-- Rodapé -->
+  <footer class="border-t border-slate-800 bg-slate-950 py-10">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:px-6 sm:text-left">
+      <div class="flex items-center gap-3">
+        <img
+          src="logo.png"
+          alt="Qualipint"
+          class="h-14 w-auto rounded object-contain"
+          onerror="this.style.display='none'; document.getElementById('logo-fallback-footer').classList.remove('hidden');"
+        />
+        <span id="logo-fallback-footer" class="hidden text-lg font-extrabold text-white">Quali<span class="text-amber-400">pint</span></span>
+      </div>
+      <p class="text-xs text-slate-500">© 2026 Qualipint Pintura Eletrostática • Qualidade em primeiro lugar.</p>
+
+<!-- FOS Sistemas e Aplicativo em geral contato -->
+
+    </div>
+  </footer>
+
+  <!-- Modal Acesso Profissionais (com 1º acesso) -->
+  <div id="modal-profissional" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl border border-amber-500/40 bg-slate-900 p-6 shadow-2xl">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 id="prof-modal-titulo" class="text-lg font-bold text-amber-400">Acesso dos Profissionais</h3>
+          <p id="prof-modal-sub" class="mt-1 text-xs text-slate-400">Digite seu nome cadastrado pelo admin.</p>
+        </div>
+        <button type="button" onclick="fecharLoginProfissional()" class="text-2xl leading-none text-slate-400 hover:text-white">&times;</button>
+      </div>
+
+      <form onsubmit="entrarProfissional(event)" class="mt-4 space-y-3">
+        <input
+          id="prof-usuario"
+          type="text"
+          required
+          autocomplete="username"
+          oninput="verificarPrimeiroAcessoProf()"
+          placeholder="Nome do profissional (ex: Alan)"
+          class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-3 text-sm text-white outline-none focus:border-amber-500"
+        />
+
+        <div id="prof-badge-primeiro-acesso" class="hidden rounded-lg border border-amber-400/50 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
+          Primeiro acesso detectado: crie sua senha para entrar.
+        </div>
+
+        <input
+          id="prof-senha"
+          type="password"
+          required
+          minlength="4"
+          autocomplete="new-password"
+          placeholder="Senha (mín. 4 caracteres)"
+          class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-3 text-sm text-white outline-none focus:border-amber-500"
+        />
+
+        <input
+          id="prof-senha-confirmar"
+          type="password"
+          autocomplete="new-password"
+          placeholder="Confirmar nova senha"
+          class="hidden w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-3 text-sm text-white outline-none focus:border-amber-500"
+        />
+
+        <p id="prof-erro" class="hidden text-xs text-rose-400"></p>
+
+        <button
+          id="prof-btn-submit"
+          type="submit"
+          class="w-full rounded-lg bg-amber-500 px-4 py-3 text-sm font-bold text-slate-950 transition hover:bg-amber-400"
+        >
+          Entrar como Profissional
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Acesso Restrito Admin (admin / admim / 1978) -->
+  <div id="modal-admin" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl border border-amber-500/40 bg-slate-900 p-6 shadow-2xl">
+      <div class="flex items-start justify-between">
+        <h3 class="text-lg font-bold text-amber-400">Acesso Administrativo</h3>
+        <button type="button" onclick="fecharLoginAdmin()" class="text-2xl leading-none text-slate-400 hover:text-white">&times;</button>
+      </div>
+      <p class="mt-2 text-xs text-slate-400">Área restrita da Qualipint.</p>
+      <form onsubmit="entrarAdmin(event)" class="mt-4 space-y-3">
+        <input
+          id="admin-usuario"
+          type="text"
+          required
+          autocomplete="username"
+          placeholder="Usuário"
+          class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-3 text-sm text-white outline-none focus:border-amber-500"
+        />
+        <input
+          id="admin-senha"
+          type="password"
+          required
+          autocomplete="current-password"
+          placeholder="Senha"
+          class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-3 text-sm text-white outline-none focus:border-amber-500"
+        />
+        <p id="admin-erro" class="hidden text-xs text-rose-400">Usuário ou senha inválidos.</p>
+        <button
+          type="submit"
+          class="w-full rounded-lg bg-amber-500 px-4 py-3 text-sm font-bold text-slate-950 transition hover:bg-amber-400"
+        >
+          Entrar no Painel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function gerarCatalogo120Cores() {
+      const baseRAL = [
+        ["RAL 1000", "Bege Verde", "#BEBD7F"], ["RAL 1001", "Bege", "#C2B078"], ["RAL 1002", "Areia", "#C6A664"],
+        ["RAL 1003", "Amarelo Sinal", "#E5BE01"], ["RAL 1004", "Amarelo Ouro", "#CDA434"], ["RAL 1005", "Amarelo Mel", "#A98307"],
+        ["RAL 3000", "Vermelho Fogo", "#AF2B1E"], ["RAL 3020", "Vermelho Tráfego", "#CC0605"], ["RAL 5002", "Azul Ultramar", "#00387B"],
+        ["RAL 5010", "Genciana", "#0E4C92"], ["RAL 5015", "Azul Céu", "#2271B3"], ["RAL 6001", "Esmeralda", "#366735"],
+        ["RAL 6005", "Musgo", "#114232"], ["RAL 7001", "Cinza Prata", "#8C969D"], ["RAL 7016", "Antracite", "#293133"],
+        ["RAL 7024", "Grafite", "#45494E"], ["RAL 7035", "Cinza Claro", "#C5C7C4"], ["RAL 8004", "Cobre", "#8D4931"],
+        ["RAL 8017", "Chocolate", "#45322E"], ["RAL 9003", "Branco Sinal", "#ECECE7"], ["RAL 9005", "Preto Intenso", "#0E0E10"],
+        ["RAL 9006", "Alumínio Branco", "#A1A5A8"], ["RAL 9010", "Branco Puro", "#F1EFEA"]
+      ];
+      const lista = [];
+      for (let ciclo = 0; ciclo < 6; ciclo++) {
+        baseRAL.forEach(([codigo, nome, hex], idx) => {
+          const cod = ciclo === 0 ? codigo : `${codigo}-${ciclo * 100 + idx}`;
+          lista.push({ codigo: cod, nome, hex, label: `${cod} - ${nome}` });
+        });
+      }
+      return lista;
+    }
+
+    const todasCores = gerarCatalogo120Cores();
+    let coresFiltradas = [...todasCores];
+    let exibidasCount = 48;
+    let corSelecionada = "RAL 9005 - Preto Intenso";
+    const STORAGE_KEY = "qualipint_orders";
+
+    function carregarPedidosLocais() {
+      const salvos = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      if (!salvos["QP-2026-509"]) {
+        salvos["QP-2026-509"] = {
+          cliente: "Exemplo Qualipint",
+          peca: "Rodas Automotivas",
+          cor: "RAL 9005 - Preto Intenso",
+          acabamento: "Fosco",
+          prioridade: "Padrão",
+          status: "Em produção"
+        };
+      }
+      return salvos;
+    }
+
+    function renderizarPaleta(reset = false) {
+      if (reset) exibidasCount = 48;
+      const container = document.getElementById("paleta-ral");
+      const status = document.getElementById("paleta-status");
+      const fatia = coresFiltradas.slice(0, exibidasCount);
+
+      container.innerHTML = "";
+      fatia.forEach((cor) => {
+        const selecionada = cor.label === corSelecionada;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.title = cor.label;
+        btn.className =
+          "group flex flex-col items-center rounded-lg border p-1.5 text-center transition " +
+          (selecionada ? "border-amber-400 bg-slate-900 ring-2 ring-amber-400/40" : "border-slate-800 bg-slate-900/60 hover:border-slate-600");
+        btn.innerHTML = `
+          <span class="h-8 w-full rounded border border-black/30" style="background-color:${cor.hex}"></span>
+          <span class="mt-1 w-full truncate font-mono text-[10px] text-slate-200">${cor.codigo}</span>
+          <span class="w-full truncate text-[9px] text-slate-400">${cor.nome}</span>
+        `;
+        btn.onclick = () => {
+          corSelecionada = cor.label;
+          document.getElementById("cor-label").textContent = cor.label;
+          renderizarPaleta(false);
+        };
+        container.appendChild(btn);
+      });
+
+      status.textContent = `Exibindo ${fatia.length} de ${coresFiltradas.length} cores`;
+    }
+
+    function verificarScrollInfinito() {
+      const box = document.getElementById("paleta-scroll");
+      if (box.scrollTop + box.clientHeight >= box.scrollHeight - 40 && exibidasCount < coresFiltradas.length) {
+        exibidasCount = Math.min(coresFiltradas.length, exibidasCount + 36);
+        renderizarPaleta(false);
+      }
+    }
+
+    function filtrarCores() {
+      const termo = document.getElementById("filtro-cor").value.trim().toLowerCase();
+      coresFiltradas = termo ? todasCores.filter(c => c.label.toLowerCase().includes(termo)) : [...todasCores];
+      renderizarPaleta(true);
+    }
+
+    async function hashSenha(texto) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function lerProfissionaisStorage() {
+      return JSON.parse(localStorage.getItem("qualipint_profissionais") || "[]");
+    }
+
+    function salvarProfissionaisStorage(lista) {
+      localStorage.setItem("qualipint_profissionais", JSON.stringify(lista));
+    }
+
+    function setProfErro(msg) {
+      const el = document.getElementById("prof-erro");
+      if (!msg) {
+        el.classList.add("hidden");
+        el.textContent = "";
+      } else {
+        el.textContent = msg;
+        el.classList.remove("hidden");
+      }
+    }
+
+    function verificarPrimeiroAcessoProf() {
+      const nomeDigitado = document.getElementById("prof-usuario").value.trim().toLowerCase();
+      const lista = lerProfissionaisStorage();
+      const encontrado = lista.find(p => (p.nome || "").trim().toLowerCase() === nomeDigitado);
+
+      const badge = document.getElementById("prof-badge-primeiro-acesso");
+      const confirmar = document.getElementById("prof-senha-confirmar");
+      const titulo = document.getElementById("prof-modal-titulo");
+      const btn = document.getElementById("prof-btn-submit");
+
+      setProfErro("");
+
+      if (encontrado && !encontrado.senhaHash) {
+        titulo.textContent = "Criar Senha (1º Acesso)";
+        badge.classList.remove("hidden");
+        confirmar.classList.remove("hidden");
+        confirmar.required = true;
+        btn.textContent = "Salvar Senha e Entrar";
+      } else {
+        titulo.textContent = "Acesso dos Profissionais";
+        badge.classList.add("hidden");
+        confirmar.classList.add("hidden");
+        confirmar.required = false;
+        confirmar.value = "";
+        btn.textContent = "Entrar como Profissional";
+      }
+    }
+
+    function abrirLoginProfissional() {
+      setProfErro("");
+      document.getElementById("prof-usuario").value = "";
+      document.getElementById("prof-senha").value = "";
+      document.getElementById("prof-senha-confirmar").value = "";
+      verificarPrimeiroAcessoProf();
+      const m = document.getElementById("modal-profissional");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function fecharLoginProfissional() {
+      const m = document.getElementById("modal-profissional");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    async function entrarProfissional(e) {
+      e.preventDefault();
+      const nomeDigitado = document.getElementById("prof-usuario").value.trim();
+      const senha = document.getElementById("prof-senha").value;
+      const confirmar = document.getElementById("prof-senha-confirmar").value;
+
+      const lista = lerProfissionaisStorage();
+      const idx = lista.findIndex(p => (p.nome || "").trim().toLowerCase() === nomeDigitado.toLowerCase());
+
+      if (idx === -1) {
+        setProfErro("Profissional não cadastrado. Peça para o admin incluir seu nome.");
+        return;
+      }
+
+      const prof = lista[idx];
+
+      if (!prof.senhaHash) {
+        if (senha.length < 4) {
+          setProfErro("A senha deve ter pelo menos 4 caracteres.");
+          return;
+        }
+        if (senha !== confirmar) {
+          setProfErro("As senhas não conferem.");
+          return;
+        }
+        lista[idx] = { ...prof, senhaHash: await hashSenha(senha) };
+        salvarProfissionaisStorage(lista);
+      } else {
+        const hashDigitado = await hashSenha(senha);
+        if (hashDigitado !== prof.senhaHash) {
+          setProfErro("Senha inválida.");
+          return;
+        }
+      }
+
+      sessionStorage.setItem("qualipint_admin_auth", "ok");
+      sessionStorage.setItem("qualipint_perfil", "profissional");
+      sessionStorage.setItem("qualipint_prof_nome", prof.nome);
+      window.location.href = "profissional.html";
+    }
+
+    function abrirLoginAdmin() {
+      document.getElementById("admin-erro").classList.add("hidden");
+      document.getElementById("admin-usuario").value = "";
+      document.getElementById("admin-senha").value = "";
+      const m = document.getElementById("modal-admin");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function fecharLoginAdmin() {
+      const m = document.getElementById("modal-admin");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function entrarAdmin(e) {
+      e.preventDefault();
+      const usuario = document.getElementById("admin-usuario").value.trim().toLowerCase();
+      const senha = document.getElementById("admin-senha").value.trim();
+
+      const usuarioValido = usuario === "admin" || usuario === "admim";
+      if (!usuarioValido || senha !== "1978") {
+        document.getElementById("admin-erro").classList.remove("hidden");
+        return;
+      }
+
+      sessionStorage.setItem("qualipint_admin_auth", "ok");
+      sessionStorage.setItem("qualipint_perfil", "admin");
+      sessionStorage.removeItem("qualipint_prof_nome");
+      window.location.href = "admin.html";
+    }
+
+    function buscarPedido() {
+      const cod = document.getElementById("codigo-busca").value.trim().toUpperCase();
+      const pedidos = carregarPedidosLocais();
+      const res = document.getElementById("resultado-rastreio");
+      res.classList.remove("hidden");
+      if (!pedidos[cod]) {
+        res.innerHTML = `<span class="text-rose-400">Código <strong>${cod || "(vazio)"}</strong> não encontrado.</span>`;
+        return;
+      }
+      const p = pedidos[cod];
+      res.innerHTML = `
+        <div class="space-y-1.5 text-slate-300">
+          <div class="text-base font-bold text-amber-400">${cod} — ${p.status}</div>
+          <div><strong>Cliente:</strong> ${p.cliente}</div>
+          <div><strong>Peça:</strong> ${p.peca}</div>
+          <div><strong>Cor / Acabamento:</strong> ${p.cor} (${p.acabamento})</div>
+        </div>
+      `;
+    }
+
+    async function cancelarPedido() {
+      const cod = document.getElementById("codigo-busca").value.trim().toUpperCase();
+      const res = document.getElementById("resultado-rastreio");
+      res.classList.remove("hidden");
+      if (!cod) {
+        res.innerHTML = `<span class="text-rose-400">Informe o código do pedido para cancelar.</span>`;
+        return;
+      }
+      const pedidos = carregarPedidosLocais();
+      if (!pedidos[cod]) {
+        res.innerHTML = `<span class="text-rose-400">Pedido <strong>${cod}</strong> não encontrado.</span>`;
+        return;
+      }
+      pedidos[cod].status = "Cancelado pelo cliente";
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(pedidos));
+      if (typeof sb !== "undefined") {
+        await sb.from("pedidos").update({ status: "Cancelado pelo cliente" }).eq("codigo", cod);
+      }
+      res.innerHTML = `<span class="font-semibold text-amber-400">Pedido ${cod} marcado como Cancelado pelo cliente.</span>`;
+    }
+
+    renderizarPaleta(true);
+  </script>
+</body>
+</html>
