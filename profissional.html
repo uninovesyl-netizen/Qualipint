@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Área do Profissional | Qualipint Pintura Eletrostática</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+
+  <!-- Fundo tela cheia -->
+  <div
+    class="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
+    style="background-image: linear-gradient(rgba(2, 6, 23, 0.78), rgba(2, 6, 23, 0.88)), url('Foto2.png');"
+  ></div>
+
+  <!-- Bloqueio se não autenticado -->
+  <div id="gate-bloqueio" class="relative z-10 flex min-h-screen items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border border-amber-500/40 bg-slate-900/95 p-6 text-center backdrop-blur">
+      <h1 class="text-xl font-extrabold text-amber-400">Acesso Restrito</h1>
+      <p class="mt-2 text-sm text-slate-400">Faça login pelo botão Profissionais na tela inicial.</p>
+      <a href="index.html" class="mt-5 inline-block rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-400">
+        Voltar para o Início
+      </a>
+    </div>
+  </div>
+
+  <!-- Painel do Profissional -->
+  <div id="painel-profissional" class="relative z-10 hidden">
+    <header class="border-b border-slate-800/80 bg-slate-900/90 backdrop-blur">
+      <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+        <div class="flex items-center gap-3">
+          <img src="logo.png" alt="Qualipint" class="h-12 w-auto rounded object-contain" onerror="this.style.display='none'" />
+          <div>
+            <div class="text-lg font-extrabold text-white">Área do Profissional • <span class="text-amber-400">Qualipint</span></div>
+            <div id="prof-logado-info" class="text-xs font-semibold text-emerald-300"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Relógio digital -->
+          <div class="rounded-xl border-2 border-amber-400 bg-slate-950/90 px-4 py-2 text-center">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Relógio Digital</div>
+            <div id="relogio-digital" class="font-mono text-base font-extrabold text-amber-400">00:00:00</div>
+          </div>
+
+          <a href="index.html" class="rounded-lg border border-slate-700 bg-slate-950/80 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-amber-400">
+            Ver Site
+          </a>
+          <button onclick="sairProfissional()" class="rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-500">
+            Sair
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <!-- Resumo e Botão de Ponto -->
+      <section class="grid gap-4 sm:grid-cols-3">
+        <div class="rounded-2xl border border-slate-800/90 bg-slate-900/85 p-5 backdrop-blur">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Status do Turno</div>
+          <div id="status-turno" class="mt-2 text-xl font-extrabold text-slate-200">Fora de turno</div>
+          <div id="hora-entrada-info" class="mt-1 text-xs text-slate-400">Clique em Iniciar para registrar entrada.</div>
+        </div>
+
+        <div class="rounded-2xl border border-rose-500/70 bg-slate-900/85 p-5 backdrop-blur">
+          <div class="text-xs font-bold uppercase tracking-wider text-rose-300">Total Horas Trabalhadas</div>
+          <div id="total-horas-prof" class="mt-2 font-mono text-3xl font-extrabold text-white">0.0 h</div>
+        </div>
+
+        <div class="flex flex-col justify-center gap-2 rounded-2xl border border-amber-500/40 bg-slate-900/85 p-5 backdrop-blur">
+          <button
+            id="btn-ponto"
+            type="button"
+            onclick="alternarPonto()"
+            class="w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-extrabold uppercase tracking-wide text-white transition hover:bg-emerald-500"
+          >
+            Iniciar Turno
+          </button>
+          <button
+            type="button"
+            onclick="somarHoraManual(1)"
+            class="w-full rounded-lg border border-slate-700 bg-slate-950/80 px-4 py-2 text-xs font-semibold text-slate-200 hover:border-amber-400"
+          >
+            + 1h Manual
+          </button>
+        </div>
+      </section>
+
+      <!-- Meus Dados -->
+      <section class="rounded-2xl border border-slate-800/90 bg-slate-900/85 p-5 backdrop-blur sm:p-6">
+        <h2 class="text-lg font-bold text-white">Meus Dados</h2>
+        <div class="mt-4 grid gap-4 sm:grid-cols-3">
+          <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-4">
+            <div class="text-[11px] uppercase text-slate-400">Nome</div>
+            <div id="dado-nome" class="mt-1 font-bold text-white">-</div>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-4">
+            <div class="text-[11px] uppercase text-slate-400">Profissão / Cargo</div>
+            <div id="dado-cargo" class="mt-1 font-bold text-amber-400">-</div>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-4">
+            <div class="text-[11px] uppercase text-slate-400">Turno</div>
+            <div id="dado-turno" class="mt-1 font-bold text-slate-200">-</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const KEY_PROF = "qualipint_profissionais";
+    const lerProf = () => JSON.parse(localStorage.getItem(KEY_PROF) || "[]");
+    const salvarProf = (lista) => localStorage.setItem(KEY_PROF, JSON.stringify(lista));
+
+    const nomeLogado = sessionStorage.getItem("qualipint_prof_nome") || "";
+
+    function atualizarRelogio() {
+      const el = document.getElementById("relogio-digital");
+      if (el) el.textContent = new Date().toLocaleTimeString("pt-BR");
+    }
+
+    function sairProfissional() {
+      sessionStorage.removeItem("qualipint_admin_auth");
+      sessionStorage.removeItem("qualipint_perfil");
+      sessionStorage.removeItem("qualipint_prof_nome");
+      window.location.href = "index.html";
+    }
+
+    function obterProfAtual() {
+      const lista = lerProf();
+      return lista.find(p => (p.nome || "").trim().toLowerCase() === nomeLogado.trim().toLowerCase());
+    }
+
+    function renderPainel() {
+      const prof = obterProfAtual();
+      document.getElementById("prof-logado-info").textContent = `Logado como: ${nomeLogado}`;
+      document.getElementById("dado-nome").textContent = prof?.nome || nomeLogado || "-";
+      document.getElementById("dado-cargo").textContent = prof?.cargo || prof?.profissao || "-";
+      document.getElementById("dado-turno").textContent = prof?.turno || "-";
+
+      const horas = Number(prof?.horas) || 0;
+      document.getElementById("total-horas-prof").textContent = `${horas.toFixed(1)} h`;
+
+      const emTurno = Boolean(prof?.entradaAt);
+      const statusEl = document.getElementById("status-turno");
+      const infoEl = document.getElementById("hora-entrada-info");
+      const btnEl = document.getElementById("btn-ponto");
+
+      if (emTurno) {
+        statusEl.textContent = "Em turno";
+        statusEl.className = "mt-2 text-xl font-extrabold text-emerald-400";
+        infoEl.textContent = `Entrada registrada às ${new Date(prof.entradaAt).toLocaleTimeString("pt-BR")}`;
+        btnEl.textContent = "Encerrar Turno";
+        btnEl.className = "w-full rounded-xl bg-amber-500 px-4 py-3 text-sm font-extrabold uppercase tracking-wide text-slate-950 transition hover:bg-amber-400";
+      } else {
+        statusEl.textContent = "Fora de turno";
+        statusEl.className = "mt-2 text-xl font-extrabold text-slate-200";
+        infoEl.textContent = "Clique em Iniciar Turno para registrar sua entrada.";
+        btnEl.textContent = "Iniciar Turno";
+        btnEl.className = "w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-extrabold uppercase tracking-wide text-white transition hover:bg-emerald-500";
+      }
+    }
+
+    function alternarPonto() {
+      const lista = lerProf();
+      const idx = lista.findIndex(p => (p.nome || "").trim().toLowerCase() === nomeLogado.trim().toLowerCase());
+      if (idx === -1) return;
+
+      const prof = lista[idx];
+      if (!prof.entradaAt) {
+        lista[idx] = { ...prof, entradaAt: Date.now() };
+      } else {
+        const decorridoHoras = Math.max(0.1, (Date.now() - prof.entradaAt) / 3600000);
+        lista[idx] = { ...prof, horas: (Number(prof.horas) || 0) + decorridoHoras, entradaAt: null };
+      }
+      salvarProf(lista);
+      renderPainel();
+    }
+
+    function somarHoraManual(delta) {
+      const lista = lerProf();
+      const idx = lista.findIndex(p => (p.nome || "").trim().toLowerCase() === nomeLogado.trim().toLowerCase());
+      if (idx === -1) return;
+
+      const prof = lista[idx];
+      lista[idx] = { ...prof, horas: Math.max(0, (Number(prof.horas) || 0) + delta) };
+      salvarProf(lista);
+      renderPainel();
+    }
+
+    if (sessionStorage.getItem("qualipint_admin_auth") === "ok" && nomeLogado) {
+      document.getElementById("gate-bloqueio").classList.add("hidden");
+      document.getElementById("painel-profissional").classList.remove("hidden");
+      renderPainel();
+      atualizarRelogio();
+      setInterval(atualizarRelogio, 1000);
+    }
+  </script>
+</body>
+</html>
