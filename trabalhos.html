@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nossos Trabalhos | Qualipint Pintura Eletrostática</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+
+  <div
+    class="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
+    style="background-image: linear-gradient(rgba(2, 6, 23, 0.84), rgba(2, 6, 23, 0.92)), url('Foto2.png');"
+  ></div>
+
+  <div class="relative z-10">
+    <header class="border-b border-slate-800/90 bg-slate-950/90 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+        <div class="flex items-center gap-3">
+          <img src="logo.png" alt="Qualipint" class="h-11 w-auto rounded object-contain" onerror="this.style.display='none'" />
+          <div>
+            <h1 class="text-lg font-extrabold text-white">Nossos Trabalhos • <span class="text-amber-400">Qualipint</span></h1>
+            <p class="text-xs text-slate-400">Galeria de fotos e vídeos (todos os formatos)</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="index.html" class="rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-amber-400">
+            Voltar ao Início
+          </a>
+          <a href="admin.html" class="rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400">
+            Admin
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <!-- Formulário de Postagem -->
+      <section class="rounded-2xl border border-amber-500/40 bg-slate-900/90 p-5 backdrop-blur sm:p-6">
+        <h2 class="text-lg font-extrabold text-amber-400">Postar Foto ou Vídeo</h2>
+        <form onsubmit="publicarMidia(event)" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <input
+            id="midia-titulo"
+            type="text"
+            required
+            placeholder="Título (ex: Rodas RAL 9005)"
+            class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white"
+          />
+          <input
+            id="midia-ral"
+            type="text"
+            placeholder="RAL / Acabamento (opcional)"
+            class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white"
+          />
+          <input
+            id="midia-arquivos"
+            type="file"
+            accept="image/*,video/*,.heic,.heif,.mov,.mkv,.avi,.webm,.mp4,.m4v,.avif,.webp,.gif,.png,.jpg,.jpeg"
+            multiple
+            required
+            class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 file:mr-3 file:rounded file:border-0 file:bg-amber-500 file:px-3 file:py-1.5 file:font-bold file:text-slate-950"
+          />
+          <button
+            type="submit"
+            class="rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-extrabold text-slate-950 transition hover:bg-amber-400"
+          >
+            + Publicar Mídia
+          </button>
+        </form>
+      </section>
+
+      <!-- Filtros -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="setFiltro('todos')" data-filtro="todos" class="filtro-btn rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-slate-950">Todos</button>
+        <button onclick="setFiltro('imagem')" data-filtro="imagem" class="filtro-btn rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-slate-200">Fotos</button>
+        <button onclick="setFiltro('video')" data-filtro="video" class="filtro-btn rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-slate-200">Vídeos</button>
+      </div>
+
+      <!-- Grade de Trabalhos -->
+      <section id="grid-trabalhos" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></section>
+    </main>
+  </div>
+
+  <!-- Modal de Visualização -->
+  <div id="modal-midia" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4" onclick="fecharModal()">
+    <div class="max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-2xl border border-slate-700 bg-slate-950" onclick="event.stopPropagation()">
+      <div id="modal-conteudo" class="flex max-h-[78vh] items-center justify-center bg-black"></div>
+      <div class="flex items-center justify-between gap-3 border-t border-slate-800 px-4 py-3">
+        <div>
+          <div id="modal-titulo" class="text-sm font-bold text-white"></div>
+          <div id="modal-meta" class="text-xs text-amber-300"></div>
+        </div>
+        <button onclick="fecharModal()" class="rounded-lg bg-amber-500 px-4 py-1.5 text-xs font-bold text-slate-950">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DB_NAME = "qualipint_midia_db";
+    const STORE = "trabalhos";
+    let filtroAtual = "todos";
+    let itensCache = [];
+
+    function abrirDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE)) {
+            db.createObjectStore(STORE, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function listarItens() {
+      const db = await abrirDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readonly");
+        const req = tx.objectStore(STORE).getAll();
+        req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.criadoEm - a.criadoEm));
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function salvarItem(item) {
+      const db = await abrirDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readwrite");
+        tx.objectStore(STORE).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function removerItem(id) {
+      const db = await abrirDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readwrite");
+        tx.objectStore(STORE).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function publicarMidia(e) {
+      e.preventDefault();
+      const titulo = document.getElementById("midia-titulo").value.trim();
+      const ral = document.getElementById("midia-ral").value.trim();
+      const input = document.getElementById("midia-arquivos");
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+
+      for (const file of files) {
+        const ehVideo = file.type.startsWith("video/") || /\.(mp4|webm|mov|mkv|avi|m4v|3gp)$/i.test(file.name);
+        await salvarItem({
+          id: crypto.randomUUID(),
+          titulo: files.length > 1 ? `${titulo} (${file.name})` : titulo,
+          ral,
+          tipo: ehVideo ? "video" : "imagem",
+          mime: file.type || "application/octet-stream",
+          nomeArquivo: file.name,
+          blob: file,
+          criadoEm: Date.now()
+        });
+      }
+
+      e.target.reset();
+      await carregarGaleria();
+    }
+
+    function setFiltro(filtro) {
+      filtroAtual = filtro;
+      document.querySelectorAll(".filtro-btn").forEach(btn => {
+        const ativa = btn.dataset.filtro === filtro;
+        btn.className = ativa
+          ? "filtro-btn rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-slate-950"
+          : "filtro-btn rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-slate-200";
+      });
+      renderGaleria();
+    }
+
+    function renderGaleria() {
+      const grid = document.getElementById("grid-trabalhos");
+      const lista = filtroAtual === "todos" ? itensCache : itensCache.filter(i => i.tipo === filtroAtual);
+
+      if (!lista.length) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-slate-800 bg-slate-900/80 p-8 text-center text-sm text-slate-400">Nenhuma foto ou vídeo publicado ainda.</div>`;
+        return;
+      }
+
+      grid.innerHTML = lista.map(item => {
+        const url = URL.createObjectURL(item.blob);
+        const mediaHtml = item.tipo === "video"
+          ? `<video src="${url}" controls preload="metadata" class="h-56 w-full bg-black object-cover"></video>`
+          : `<img src="${url}" alt="${item.titulo}" class="h-56 w-full cursor-pointer object-cover" onclick="abrirModal('${item.id}')" />`;
+
+        return `
+          <article class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/90">
+            ${mediaHtml}
+            <div class="space-y-2 p-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-white">${item.titulo}</h3>
+                  <p class="text-xs text-amber-300">${item.ral || item.nomeArquivo}</p>
+                </div>
+                <span class="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-300">${item.tipo}</span>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <button onclick="abrirModal('${item.id}')" class="text-xs font-semibold text-amber-400 hover:underline">Ampliar</button>
+                <button onclick="excluirMidia('${item.id}')" class="rounded bg-rose-600/20 px-2.5 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-600 hover:text-white">Excluir</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function abrirModal(id) {
+      const item = itensCache.find(i => i.id === id);
+      if (!item) return;
+      const url = URL.createObjectURL(item.blob);
+      document.getElementById("modal-conteudo").innerHTML = item.tipo === "video"
+        ? `<video src="${url}" controls autoplay class="max-h-[78vh] w-full object-contain"></video>`
+        : `<img src="${url}" alt="${item.titulo}" class="max-h-[78vh] w-full object-contain" />`;
+      document.getElementById("modal-titulo").textContent = item.titulo;
+      document.getElementById("modal-meta").textContent = `${item.ral ? item.ral + " • " : ""}${item.nomeArquivo}`;
+      const modal = document.getElementById("modal-midia");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function fecharModal() {
+      const modal = document.getElementById("modal-midia");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.getElementById("modal-conteudo").innerHTML = "";
+    }
+
+    async function excluirMidia(id) {
+      await removerItem(id);
+      await carregarGaleria();
+    }
+
+    async function carregarGaleria() {
+      itensCache = await listarItens();
+      renderGaleria();
+    }
+
+    carregarGaleria();
+  </script>
+</body>
+</html>
