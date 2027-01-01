@@ -61,7 +61,7 @@
         </button>
       </div>
 
-      <!-- ABA 1: CLIENTES + FUNCIONÁRIOS (abaixo dos dados do cliente) -->
+      <!-- ABA 1: CLIENTES + FUNCIONÁRIOS -->
       <div id="sec-clientes" class="space-y-6">
         <section class="space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-6">
           <h2 class="text-xl font-bold text-white">Clientes Cadastrados</h2>
@@ -159,15 +159,29 @@
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-lg font-extrabold text-amber-400">Tabela de Referência (120+ Cores)</h2>
-            <p class="text-xs text-slate-400">Clique em qualquer cor para ampliar em tela cheia e mostrar ao cliente.</p>
+            <p class="text-xs text-slate-400">Clique em qualquer cor para ampliar em tela cheia ou selecione e clique em Excluir Cor.</p>
           </div>
-          <input
-            id="filtro-ral-admin"
-            type="text"
-            oninput="filtrarPaletaAdmin()"
-            placeholder="Filtrar RAL ou cor..."
-            class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white outline-none focus:border-amber-500 sm:w-52"
-          />
+          <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <input
+              id="filtro-ral-admin"
+              type="text"
+              oninput="filtrarPaletaAdmin()"
+              placeholder="Filtrar RAL ou cor..."
+              class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white outline-none focus:border-amber-500 sm:w-52 sm:flex-none"
+            />
+            <button
+              id="btn-excluir-cor-admin"
+              type="button"
+              onclick="excluirCorSelecionadaAdmin()"
+              class="rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-rose-500"
+            >
+              Excluir Cor
+            </button>
+          </div>
+        </div>
+
+        <div id="info-cor-selecionada" class="mb-3 text-xs text-slate-400">
+          Nenhuma cor selecionada para exclusão.
         </div>
 
         <div class="max-h-96 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950 p-3">
@@ -212,10 +226,18 @@
     const KEYS = {
       clientes: "qualipint_clientes",
       funcionarios: "qualipint_profissionais",
-      tintas: "qualipint_tintas"
+      tintas: "qualipint_tintas",
+      cores: "qualipint_cores"
     };
 
-    const ler = (k, padrao) => JSON.parse(localStorage.getItem(k) || JSON.stringify(padrao));
+    const ler = (k, padrao) => {
+      try {
+        const raw = localStorage.getItem(k);
+        return raw ? JSON.parse(raw) : padrao;
+      } catch {
+        return padrao;
+      }
+    };
     const salvar = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
     let clientes = ler(KEYS.clientes, [
@@ -227,6 +249,7 @@
     ]);
 
     let corAtualModal = { ral: "", nome: "" };
+    let corSelecionadaCodigo = null;
 
     function gerarCatalogo120Cores() {
       const baseRAL = [
@@ -248,12 +271,33 @@
       return lista;
     }
 
-    const catalogoCoresAdmin = gerarCatalogo120Cores();
-    const mapaHexPorRal = Object.fromEntries(catalogoCoresAdmin.map(c => [c.codigo.toUpperCase(), c.hex]));
+    function obterCatalogoCores() {
+      const salvas = ler(KEYS.cores, null);
+      if (Array.isArray(salvas) && salvas.length) return salvas;
+      const inicial = gerarCatalogo120Cores();
+      salvar(KEYS.cores, inicial);
+      return inicial;
+    }
+
+    let catalogoCoresAdmin = obterCatalogoCores();
+    let mapaHexPorRal = Object.fromEntries(catalogoCoresAdmin.map(c => [c.codigo.toUpperCase(), c.hex]));
+
+    function atualizarInfoSelecao() {
+      const info = document.getElementById("info-cor-selecionada");
+      if (!info) return;
+      if (!corSelecionadaCodigo) {
+        info.textContent = "Nenhuma cor selecionada para exclusão.";
+        return;
+      }
+      const item = catalogoCoresAdmin.find(c => c.codigo === corSelecionadaCodigo);
+      info.innerHTML = `Selecionada para excluir: <strong class="text-amber-300">${item ? `${item.codigo} • ${item.nome}` : corSelecionadaCodigo}</strong>`;
+    }
 
     function renderPaletaAdmin(filtro = "") {
       const grid = document.getElementById("grid-cores-admin");
       if (!grid) return;
+      mapaHexPorRal = Object.fromEntries(catalogoCoresAdmin.map(c => [c.codigo.toUpperCase(), c.hex]));
+
       const termo = filtro.trim().toLowerCase();
       const lista = termo
         ? catalogoCoresAdmin.filter(c => `${c.codigo} ${c.nome}`.toLowerCase().includes(termo))
@@ -262,18 +306,58 @@
       grid.innerHTML = lista.map(c => {
         const ralEsc = c.codigo.replace(/'/g, "\\'");
         const nomeEsc = c.nome.replace(/'/g, "\\'");
+        const selecionada = corSelecionadaCodigo === c.codigo;
         return `
-          <button
-            type="button"
-            onclick="abrirCorTelaCheia('${ralEsc}', '${nomeEsc}', 'Referência RAL', null)"
-            class="flex flex-col items-start rounded-lg border border-slate-800 bg-slate-900/70 p-2 text-left transition hover:border-amber-400"
+          <div
+            role="button"
+            tabindex="0"
+            onclick="selecionarEAbrirCor('${ralEsc}', '${nomeEsc}')"
+            class="flex cursor-pointer flex-col items-start rounded-lg border p-2 text-left transition ${
+              selecionada
+                ? "border-rose-500 bg-rose-950/40 ring-2 ring-rose-500/60"
+                : "border-slate-800 bg-slate-900/70 hover:border-amber-400"
+            }"
           >
             <span class="h-7 w-full rounded border border-black/30" style="background-color:${c.hex}"></span>
             <span class="mt-1.5 font-mono text-[10px] font-bold text-amber-400">${c.codigo}</span>
             <span class="w-full truncate text-[10px] text-slate-300">${c.nome}</span>
-          </button>
+          </div>
         `;
-      }).join("");
+      }).join("") || `<div class="col-span-full py-6 text-center text-xs text-slate-500">Nenhuma cor encontrada.</div>`;
+
+      atualizarInfoSelecao();
+    }
+
+    function selecionarEAbrirCor(codigo, nome) {
+      corSelecionadaCodigo = codigo;
+      renderPaletaAdmin(document.getElementById("filtro-ral-admin")?.value || "");
+      abrirCorTelaCheia(codigo, nome, "Referência RAL", null);
+    }
+
+    function excluirCorSelecionadaAdmin() {
+      const filtroInput = document.getElementById("filtro-ral-admin");
+      const termo = (filtroInput?.value || "").trim().toLowerCase();
+      const alvo = corSelecionadaCodigo || termo;
+
+      if (!alvo) {
+        alert("Clique em uma cor ou digite o RAL/nome no filtro para excluir.");
+        return;
+      }
+
+      const antes = catalogoCoresAdmin.length;
+      catalogoCoresAdmin = catalogoCoresAdmin.filter(c => {
+        if (corSelecionadaCodigo) return c.codigo !== corSelecionadaCodigo;
+        return !`${c.codigo} ${c.nome}`.toLowerCase().includes(alvo);
+      });
+
+      if (catalogoCoresAdmin.length === antes) {
+        alert("Nenhuma cor correspondente encontrada para excluir.");
+        return;
+      }
+
+      salvar(KEYS.cores, catalogoCoresAdmin);
+      corSelecionadaCodigo = null;
+      renderPaletaAdmin(termo);
     }
 
     function filtrarPaletaAdmin() {
