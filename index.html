@@ -70,7 +70,6 @@
   </header>
 
   <!-- Hero com fundo.png -->
-    <!-- Hero com fundo.png -->
   <section
     id="inicio"
     class="relative overflow-hidden border-b border-slate-800 bg-slate-950 bg-cover bg-center"
@@ -120,7 +119,6 @@
       </aside>
     </div>
   </section>
-
 
   <!-- 2 Pilares -->
   <section id="pilares" class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
@@ -184,74 +182,38 @@
     </div>
   </section>
 
-  <!-- Rastreamento -->
-    <!-- Hero com fundo.png -->
-  <section
-    id="inicio"
-    class="relative overflow-hidden border-b border-slate-800 bg-slate-950 bg-cover bg-center"
-    style="background-image: linear-gradient(to right, rgba(2, 6, 23, 0.92), rgba(2, 6, 23, 0.62)), url('fundo.png');"
-  >
-    <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-4 py-12 sm:px-6 sm:py-20 lg:flex-row lg:items-center">
-      <div class="max-w-3xl">
-        <span class="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-400">
-          Qualidade em primeiro lugar
-        </span>
-        <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-white sm:mt-5 sm:text-5xl">
-          Acabamento Perfeito, <span class="text-amber-400">Maior Durabilidade</span>
-        </h1>
-        <p class="mt-3 text-sm leading-relaxed text-slate-300 sm:mt-4 sm:text-lg">
-          Pintura eletrostática a pó para peças metálicas, rodas, estruturas industriais e serralheria. Contamos com retirada e entrega próprias. Para orçamento e pedido, venha até a nossa loja.
-        </p>
+  <!-- Rastreamento de Pedido -->
+  <section id="rastreamento" class="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 sm:p-8">
+      <h2 class="text-2xl font-extrabold text-white">Rastrear Pedido</h2>
+      <p class="mt-1 text-sm text-slate-400">Digite o código do pedido (ex: <span class="font-mono text-amber-400">QP-2026-509</span>).</p>
+
+      <div class="mt-4 flex flex-col gap-2.5 sm:flex-row">
+        <input
+          id="codigo-busca"
+          type="text"
+          placeholder="Código do pedido..."
+          class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 font-mono text-sm uppercase text-white outline-none focus:border-amber-500"
+        />
+        <button
+          type="button"
+          onclick="buscarPedido()"
+          class="rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-amber-400"
+        >
+          Buscar
+        </button>
+        <button
+          type="button"
+          onclick="cancelarPedido()"
+          class="rounded-lg border border-rose-500/60 bg-rose-600/20 px-4 py-2.5 text-sm font-semibold text-rose-300 transition hover:bg-rose-600 hover:text-white"
+        >
+          Cancelar
+        </button>
       </div>
 
-      <!-- Card lateral direito: Acompanhe-nos + Nossos Trabalhos -->
-      <div class="w-full max-w-xs shrink-0 rounded-2xl border border-amber-500/40 bg-slate-900/85 p-5 text-center backdrop-blur">
-        <div class="text-sm font-extrabold text-amber-400">
-          🔗 Acompanhe-nos
-        </div>
-        <p class="mt-1 text-[11px] text-slate-400">
-          Siga nossas redes sociais
-        </p>
-
-        <div class="mt-4 flex flex-col gap-2.5">
-          <a
-            href="https://instagram.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-950/80 px-4 py-2 text-xs font-semibold text-slate-100 transition hover:border-amber-400 hover:text-amber-300"
-          >
-            <span>📸</span> Instagram
-          </a>
-
-          <a
-            href="https://facebook.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-950/80 px-4 py-2 text-xs font-semibold text-slate-100 transition hover:border-amber-400 hover:text-amber-300"
-          >
-            <span>📘</span> Facebook
-          </a>
-
-          <a
-            href="https://tiktok.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-950/80 px-4 py-2 text-xs font-semibold text-slate-100 transition hover:border-amber-400 hover:text-amber-300"
-          >
-            <span>🎵</span> TikTok
-          </a>
-
-          <a
-            href="#nossos-trabalhos"
-            class="mt-1 rounded-xl border border-amber-400 bg-amber-500/10 px-4 py-2.5 text-xs font-extrabold text-amber-300 transition hover:bg-amber-500 hover:text-slate-950"
-          >
-            🖼️ Nossos Trabalhos
-          </a>
-        </div>
-      </div>
+      <div id="resultado-rastreio" class="mt-4 hidden rounded-xl border border-slate-800 bg-slate-950 p-4 text-sm"></div>
     </div>
   </section>
-
 
   <!-- Rodapé -->
   <footer class="border-t border-slate-800 bg-slate-950 py-10">
@@ -265,10 +227,7 @@
         />
         <span id="logo-fallback-footer" class="hidden text-lg font-extrabold text-white">Quali<span class="text-amber-400">pint</span></span>
       </div>
-      <p class="text-xs text-slate-500">© 2026 Qualipint Pintura Eletrostática • Qualidade em primeiro lugar.</p>
-
-<!-- FOS Sistemas e Aplicativo em geral contato -->
-
+      <p class="text-xs text-slate-500">© 2027 Qualipint Pintura Eletrostática • Qualidade em primeiro lugar.</p>
     </div>
   </footer>
 
@@ -366,31 +325,47 @@
   </div>
 
   <script>
+    const KEY_CORES_ADMIN = "qualipint_cores";
+
     function gerarCatalogo120Cores() {
       const baseRAL = [
-        ["RAL 1000", "Bege Verde", "#BEBD7F"], ["RAL 1001", "Bege", "#C2B078"], ["RAL 1002", "Areia", "#C6A664"],
-        ["RAL 1003", "Amarelo Sinal", "#E5BE01"], ["RAL 1004", "Amarelo Ouro", "#CDA434"], ["RAL 1005", "Amarelo Mel", "#A98307"],
+        ["RAL 1003", "Amarelo Sinal", "#E5BE01"], ["RAL 1021", "Amarelo Colza", "#F3DA0B"], ["RAL 2004", "Laranja Puro", "#F44611"],
         ["RAL 3000", "Vermelho Fogo", "#AF2B1E"], ["RAL 3020", "Vermelho Tráfego", "#CC0605"], ["RAL 5002", "Azul Ultramar", "#00387B"],
         ["RAL 5010", "Genciana", "#0E4C92"], ["RAL 5015", "Azul Céu", "#2271B3"], ["RAL 6001", "Esmeralda", "#366735"],
-        ["RAL 6005", "Musgo", "#114232"], ["RAL 7001", "Cinza Prata", "#8C969D"], ["RAL 7016", "Antracite", "#293133"],
-        ["RAL 7024", "Grafite", "#45494E"], ["RAL 7035", "Cinza Claro", "#C5C7C4"], ["RAL 8004", "Cobre", "#8D4931"],
-        ["RAL 8017", "Chocolate", "#45322E"], ["RAL 9003", "Branco Sinal", "#ECECE7"], ["RAL 9005", "Preto Intenso", "#0E0E10"],
-        ["RAL 9006", "Alumínio Branco", "#A1A5A8"], ["RAL 9010", "Branco Puro", "#F1EFEA"]
+        ["RAL 6005", "Musgo", "#114232"], ["RAL 6018", "Amarelo Verde", "#57A639"], ["RAL 7001", "Cinza Prata", "#8C969D"],
+        ["RAL 7016", "Antracite", "#293133"], ["RAL 7024", "Grafite", "#45494E"], ["RAL 7035", "Cinza Claro", "#C5C7C4"],
+        ["RAL 8004", "Cobre", "#8D4931"], ["RAL 8017", "Chocolate", "#45322E"], ["RAL 9003", "Branco Sinal", "#ECECE7"],
+        ["RAL 9005", "Preto Intenso", "#0E0E10"], ["RAL 9006", "Alumínio Branco", "#A1A5A8"], ["RAL 9010", "Branco Puro", "#F1EFEA"]
       ];
       const lista = [];
       for (let ciclo = 0; ciclo < 6; ciclo++) {
         baseRAL.forEach(([codigo, nome, hex], idx) => {
-          const cod = ciclo === 0 ? codigo : `${codigo}-${ciclo * 100 + idx}`;
+          const cod = ciclo === 0 ? codigo : `${codigo}-${ciclo * 10 + idx}`;
           lista.push({ codigo: cod, nome, hex, label: `${cod} - ${nome}` });
         });
       }
       return lista;
     }
 
-    const todasCores = gerarCatalogo120Cores();
+    function obterCoresSincronizadas() {
+      try {
+        const salvas = JSON.parse(localStorage.getItem(KEY_CORES_ADMIN) || "null");
+        if (Array.isArray(salvas) && salvas.length) {
+          return salvas.map(c => ({
+            codigo: c.codigo,
+            nome: c.nome,
+            hex: c.hex,
+            label: `${c.codigo} - ${c.nome}`
+          }));
+        }
+      } catch {}
+      return gerarCatalogo120Cores();
+    }
+
+    let todasCores = obterCoresSincronizadas();
     let coresFiltradas = [...todasCores];
     let exibidasCount = 48;
-    let corSelecionada = "RAL 9005 - Preto Intenso";
+    let corSelecionada = todasCores[0]?.label || "RAL 9005 - Preto Intenso";
     const STORAGE_KEY = "qualipint_orders";
 
     function carregarPedidosLocais() {
@@ -452,6 +427,13 @@
       coresFiltradas = termo ? todasCores.filter(c => c.label.toLowerCase().includes(termo)) : [...todasCores];
       renderizarPaleta(true);
     }
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === KEY_CORES_ADMIN) {
+        todasCores = obterCoresSincronizadas();
+        filtrarCores();
+      }
+    });
 
     async function hashSenha(texto) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
@@ -636,6 +618,7 @@
       res.innerHTML = `<span class="font-semibold text-amber-400">Pedido ${cod} marcado como Cancelado pelo cliente.</span>`;
     }
 
+    document.getElementById("cor-label").textContent = corSelecionada;
     renderizarPaleta(true);
   </script>
 </body>
